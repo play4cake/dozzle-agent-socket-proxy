@@ -1,0 +1,44 @@
+# The only container with the Podman socket. It answers read requests and nothing else.
+[Unit]
+Description=Read-only socket proxy for the Dozzle agent
+Wants=podman.socket
+After=podman.socket
+
+[Container]
+ContainerName=dozzle-agent-proxy
+Image=docker.io/linuxserver/socket-proxy:latest
+AutoUpdate=registry
+Notify=healthy
+Network=dozzle-agent-internal.network
+ExposeHostPort=2375
+Volume=/run/podman/podman.sock:/var/run/docker.sock:ro
+# SELinux: a container can't use the system socket without this
+SecurityLabelDisable=true
+# list, inspect, stats
+Environment=CONTAINERS=1
+# this image needs it for logs, CONTAINERS alone gives 403
+Environment=ALLOW_LOGS=1
+Environment=EVENTS=1 INFO=1 VERSION=1 PING=1
+# no changes at all
+Environment=POST=0 ALLOW_START=0 ALLOW_STOP=0 ALLOW_RESTARTS=0
+Environment=DISABLE_IPV6=1 LOG_LEVEL=warning
+ReadOnly=true
+Tmpfs=/run
+NoNewPrivileges=true
+PodmanArgs=--memory=64m
+LogDriver=journald
+HealthCmd=wget -qO- http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartupCmd=wget -qO- http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1
+HealthStartupInterval=2s
+HealthStartupRetries=30
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

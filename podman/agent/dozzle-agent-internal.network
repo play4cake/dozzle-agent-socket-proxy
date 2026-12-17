@@ -1,0 +1,4 @@
+# Dozzle agent <-> socket proxy, no way out
+[Network]
+NetworkName=dozzle-agent-internal
+Internal=true

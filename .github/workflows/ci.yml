@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: ShellCheck
+        run: shellcheck tools/*.sh tests/*.sh
+      - name: Compose files
+        run: |
+          for d in agent hub; do
+            cp "docker/$d/.env.example" "docker/$d/.env"
+            docker compose --project-directory "docker/$d" -f "docker/$d/compose.yaml" -f "docker/$d/compose.certs.yaml" config -q
+          done
+
+  real-engine:
+    needs: lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { hub: docker, agent: podman }
+          - { hub: podman, agent: docker }
+    name: hub on ${{ matrix.hub }}, agent on ${{ matrix.agent }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Versions
+        run: docker version --format 'Docker {{.Server.Version}}'; podman --version
+      - name: Live logs from both hosts, proxy only reads, own certificate
+        run: sudo env CI=true tests/real-engine.sh ${{ matrix.hub }} ${{ matrix.agent }}

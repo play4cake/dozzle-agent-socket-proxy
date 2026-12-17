@@ -1,0 +1,48 @@
+# Dozzle agent behind a read-only socket proxy. Run it on every server except the hub.
+[Unit]
+Description=Dozzle agent
+Wants=network-online.target dozzle-agent-proxy.service
+# With WireGuard add your interface, for example: After=wg-quick@wg0.service
+After=network-online.target dozzle-agent-proxy.service
+
+[Container]
+ContainerName=dozzle-agent
+# same major version as the hub
+Image=docker.io/amir20/dozzle:v11
+AutoUpdate=registry
+Notify=healthy
+Exec=agent
+Network=dozzle-agent.network
+Network=dozzle-agent-internal.network
+# CHANGE 127.0.0.1 to the private address of THIS server (WireGuard, Tailscale or LAN).
+# Never use 0.0.0.0 or a public address: the port gives access to all logs.
+PublishPort=127.0.0.1:7007:7007
+ExposeHostPort=7007
+Environment=DOCKER_HOST=tcp://dozzle-agent-proxy:2375
+# CHANGE the name in the Dozzle menu
+Environment=DOZZLE_HOSTNAME=server-1
+Environment=DOZZLE_ENABLE_ACTIONS=false DOZZLE_ENABLE_SHELL=false DOZZLE_NO_ANALYTICS=true
+Volume=/opt/dozzle-agent/data:/data:Z
+ReadOnly=true
+# the agent does not start without a writable /tmp
+Tmpfs=/tmp
+NoNewPrivileges=true
+DropCapability=ALL
+PodmanArgs=--memory=128m
+LogDriver=journald
+# the image has no shell, so only the JSON form works
+HealthCmd=["/dozzle","healthcheck"]
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartupCmd=["/dozzle","healthcheck"]
+HealthStartupInterval=2s
+HealthStartupRetries=30
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

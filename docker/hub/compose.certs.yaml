@@ -1,0 +1,7 @@
+# Your own certificate instead of the one built into every Dozzle image (tools/make-certs.sh).
+# Turn it on in .env: COMPOSE_FILE=compose.yaml:compose.certs.yaml
+services:
+  dozzle:
+    volumes:
+      - ./certs/dozzle_cert.pem:/dozzle_cert.pem:ro
+      - ./certs/dozzle_key.pem:/dozzle_key.pem:ro

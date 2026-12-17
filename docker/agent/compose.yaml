@@ -1,0 +1,73 @@
+# Dozzle agent behind a read-only socket proxy. Run it on every server except the hub.
+name: dozzle-agent
+
+services:
+  # The only container with the Docker socket. It answers read requests and nothing else.
+  socket-proxy:
+    image: docker.io/linuxserver/socket-proxy:latest
+    container_name: dozzle-agent-proxy
+    restart: unless-stopped
+    networks: [internal]
+    expose: ["2375"]
+    environment:
+      CONTAINERS: "1"     # list, inspect, stats
+      ALLOW_LOGS: "1"     # this image needs it for logs, CONTAINERS alone gives 403
+      EVENTS: "1"
+      INFO: "1"
+      VERSION: "1"
+      PING: "1"
+      POST: "0"           # no changes at all
+      ALLOW_START: "0"
+      ALLOW_STOP: "0"
+      ALLOW_RESTARTS: "0"
+      DISABLE_IPV6: "1"
+      LOG_LEVEL: warning
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs: ["/run"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    logging: { driver: json-file, options: { max-size: "2m", max-file: "3" } }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  agent:
+    image: docker.io/amir20/dozzle:v11     # same major version as the hub
+    container_name: dozzle-agent
+    command: ["agent"]
+    restart: unless-stopped
+    depends_on:
+      socket-proxy: { condition: service_healthy }
+    networks: [default, internal]
+    expose: ["7007"]
+    ports:
+      - "${AGENT_IP:?set AGENT_IP in .env}:7007:7007"
+    environment:
+      DOCKER_HOST: tcp://socket-proxy:2375
+      DOZZLE_HOSTNAME: ${AGENT_NAME:?set AGENT_NAME in .env}
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
+      DOZZLE_NO_ANALYTICS: "true"
+    volumes:
+      - ./data:/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]       # the agent does not start without a writable /tmp
+    mem_limit: 128m
+    logging: { driver: json-file, options: { max-size: "2m", max-file: "3" } }
+    healthcheck:
+      test: ["CMD", "/dozzle", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  internal:
+    internal: true        # no way out; only the proxy and the agent are here

@@ -1,0 +1,41 @@
+# Dozzle hub: the web page. Its own Podman socket is behind the same read-only proxy.
+[Unit]
+Description=Dozzle
+Wants=network-online.target dozzle-proxy.service
+After=network-online.target dozzle-proxy.service
+
+[Container]
+ContainerName=dozzle
+Image=docker.io/amir20/dozzle:v11
+AutoUpdate=registry
+Notify=healthy
+Network=dozzle.network
+Network=dozzle-internal.network
+# keep 127.0.0.1 and put a reverse proxy with HTTPS in front
+PublishPort=127.0.0.1:8080:8080
+# the name after | is this server in the Dozzle menu
+Environment=DOZZLE_REMOTE_HOST=tcp://dozzle-proxy:2375|main
+# CHANGE: your agents, address:port|name, separated by commas
+Environment=DOZZLE_REMOTE_AGENT=10.8.0.2:7007|server-1,10.8.0.3:7007|server-2
+# users are in /opt/dozzle/data/users.yml (tools/make-user.sh)
+Environment=DOZZLE_AUTH_PROVIDER=simple
+Environment=DOZZLE_ENABLE_ACTIONS=false DOZZLE_ENABLE_SHELL=false DOZZLE_NO_ANALYTICS=true
+Volume=/opt/dozzle/data:/data:Z
+NoNewPrivileges=true
+LogDriver=journald
+# the image has no shell, so only the JSON form works
+HealthCmd=["/dozzle","healthcheck"]
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartupCmd=["/dozzle","healthcheck"]
+HealthStartupInterval=2s
+HealthStartupRetries=30
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

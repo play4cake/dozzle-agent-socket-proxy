@@ -1,0 +1,4 @@
+# Dozzle hub <-> socket proxy, no way out
+[Network]
+NetworkName=dozzle-internal
+Internal=true

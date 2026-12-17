@@ -1,0 +1,3 @@
+# Dozzle agent: the network with the published port
+[Network]
+NetworkName=dozzle-agent

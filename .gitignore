@@ -1,0 +1,15 @@
+# your settings, users, keys and Dozzle data: never publish them
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+data/
+certs/
+users.yml
+# editor leftovers
+*.bak
+*.old
+*~
+*.sw?
+__pycache__/

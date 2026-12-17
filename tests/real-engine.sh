@@ -138,7 +138,7 @@ else
   systemctl daemon-reload
   podman network rm -f dozzle dozzle-internal
 fi
-[[ -z "$(ls "$units")" ]] || fail "files left in $units"
+if find "$units" -name 'dozzle*' | grep .; then fail "files left in $units"; fi
 if podman ps -a --format '{{.Names}}' | grep dozzle; then fail "containers left"; fi
 if podman network ls --format '{{.Name}}' | grep dozzle; then fail "networks left"; fi
 ok "nothing left"

@@ -21,6 +21,6 @@ tmp="$(mktemp "$dir/.users.XXXXXX")"; trap 'rm -f "$tmp"' EXIT
 # through stdin, so the password is not in the process list
 printf '%s\n' "$DOZZLE_PASSWORD" | "$engine" run --rm -i --network none docker.io/amir20/dozzle:v11 \
   generate "$name" --name "$name" > "$tmp"
-grep -q 'password: \$2' "$tmp" || { echo "Dozzle did not return a password hash" >&2; exit 1; }
+grep -qE '^ +password: .{50,}' "$tmp" || { echo "Dozzle did not return a password hash" >&2; exit 1; }
 mv "$tmp" "$dir/users.yml"
 echo "done: $dir/users.yml"

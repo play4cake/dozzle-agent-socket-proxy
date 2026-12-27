@@ -21,6 +21,9 @@
 | [📦 What you need](#en-what-you-need) | [📦 Что нужно](#ru-what-you-need) |
 | [🐳 With Docker](#en-docker) | [🐳 С Docker](#ru-docker) |
 | [🦭 With Podman](#en-podman) | [🦭 С Podman](#ru-podman) |
+| [🦭 With Podman compose](#en-podman-compose) | [🦭 С Podman compose](#ru-podman-compose) |
+| [🐳 With Docker, without compose](#en-docker-run) | [🐳 С Docker без compose](#ru-docker-run) |
+| [🦭 With Podman, without Quadlet](#en-podman-run) | [🦭 С Podman без Quadlet](#ru-podman-run) |
 | [🔑 Your own certificate](#en-certificate) | [🔑 Свой сертификат](#ru-certificate) |
 | [🔒 Safety](#en-safety) | [🔒 Безопасность](#ru-safety) |
 | [🧹 Update and remove](#en-remove) | [🧹 Обновить и удалить](#ru-remove) |
@@ -125,6 +128,110 @@ sudo systemctl start dozzle
 ```
 
 The units start by themselves after a reboot.
+
+<a id="en-podman-compose"></a>
+## 🦭 With Podman compose
+
+The same compose files plus `compose.podman.yaml`: the proxy reads the Podman socket instead of the Docker one. `podman compose` runs docker-compose or podman-compose, whichever is installed.
+
+```sh
+sudo systemctl enable --now podman.socket
+cd dozzle-agent-socket-proxy/docker/agent        # or docker/hub
+cp .env.example .env
+nano .env
+echo COMPOSE_FILE=compose.yaml:compose.podman.yaml >> .env     # your own certificate: add :compose.certs.yaml
+sudo podman compose up -d
+```
+
+For the hub make the user first: `sudo tools/make-user.sh podman admin docker/hub/data`.
+
+<a id="en-docker-run"></a>
+## 🐳 With Docker, without compose
+
+**1. On every server except the hub** (change the address and the name):
+
+```sh
+sudo docker network create dozzle-agent
+sudo docker network create --internal dozzle-agent-internal
+sudo docker run -d --name dozzle-agent-proxy --restart unless-stopped --network dozzle-agent-internal \
+  -e CONTAINERS=1 -e ALLOW_LOGS=1 -e EVENTS=1 -e INFO=1 -e VERSION=1 -e PING=1 \
+  -e POST=0 -e ALLOW_START=0 -e ALLOW_STOP=0 -e ALLOW_RESTARTS=0 -e DISABLE_IPV6=1 -e LOG_LEVEL=warning \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  --read-only --tmpfs /run --security-opt no-new-privileges --memory 64m \
+  --health-cmd "wget -qO- http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  docker.io/linuxserver/socket-proxy:latest
+sudo docker create --name dozzle-agent --restart unless-stopped --network dozzle-agent-internal \
+  -p 10.8.0.2:7007:7007 \
+  -e DOCKER_HOST=tcp://dozzle-agent-proxy:2375 -e DOZZLE_HOSTNAME=server-1 \
+  -e DOZZLE_ENABLE_ACTIONS=false -e DOZZLE_ENABLE_SHELL=false -e DOZZLE_NO_ANALYTICS=true \
+  -v /opt/dozzle-agent/data:/data \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 128m \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  docker.io/amir20/dozzle:v11 agent
+sudo docker network connect dozzle-agent dozzle-agent
+sudo docker start dozzle-agent
+```
+
+**2. On the hub** (the list of your agents):
+
+```sh
+sudo tools/make-user.sh docker admin /opt/dozzle/data      # asks for a password
+sudo docker network create dozzle
+sudo docker network create --internal dozzle-internal
+sudo docker run -d --name dozzle-proxy --restart unless-stopped --network dozzle-internal \
+  -e CONTAINERS=1 -e ALLOW_LOGS=1 -e EVENTS=1 -e INFO=1 -e VERSION=1 -e PING=1 \
+  -e POST=0 -e ALLOW_START=0 -e ALLOW_STOP=0 -e ALLOW_RESTARTS=0 -e DISABLE_IPV6=1 -e LOG_LEVEL=warning \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  --read-only --tmpfs /run --security-opt no-new-privileges --memory 64m \
+  --health-cmd "wget -qO- http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  docker.io/linuxserver/socket-proxy:latest
+sudo docker create --name dozzle --restart unless-stopped --network dozzle-internal \
+  -p 127.0.0.1:8080:8080 \
+  -e "DOZZLE_REMOTE_HOST=tcp://dozzle-proxy:2375|main" \
+  -e "DOZZLE_REMOTE_AGENT=10.8.0.2:7007|server-1,10.8.0.3:7007|server-2" \
+  -e DOZZLE_AUTH_PROVIDER=simple -e DOZZLE_ENABLE_ACTIONS=false -e DOZZLE_ENABLE_SHELL=false -e DOZZLE_NO_ANALYTICS=true \
+  -v /opt/dozzle/data:/data --security-opt no-new-privileges \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  docker.io/amir20/dozzle:v11
+sudo docker network connect dozzle dozzle
+sudo docker start dozzle
+```
+
+The containers start on the internal network first and get the outside one before the start, so the proxy is never reachable from outside. The Dozzle image has no shell and no built-in health check, and `docker run` can set a health check only through a shell, so these two containers have none: check `docker logs dozzle-agent` ("Agent listening"), or use compose, where it is set. Your own certificate: add `-v /etc/dozzle-certs/dozzle_cert.pem:/dozzle_cert.pem:ro -v /etc/dozzle-certs/dozzle_key.pem:/dozzle_key.pem:ro` to the agents and the hub.
+
+<a id="en-podman-run"></a>
+## 🦭 With Podman, without Quadlet
+
+The same as with Docker, three differences: the Podman socket, `label=disable` for the proxy on SELinux, and both networks at once:
+
+```sh
+sudo systemctl enable --now podman.socket
+sudo podman network create dozzle-agent
+sudo podman network create --internal dozzle-agent-internal
+sudo podman run -d --name dozzle-agent-proxy --restart unless-stopped --network dozzle-agent-internal \
+  -e CONTAINERS=1 -e ALLOW_LOGS=1 -e EVENTS=1 -e INFO=1 -e VERSION=1 -e PING=1 \
+  -e POST=0 -e ALLOW_START=0 -e ALLOW_STOP=0 -e ALLOW_RESTARTS=0 -e DISABLE_IPV6=1 -e LOG_LEVEL=warning \
+  -v /run/podman/podman.sock:/var/run/docker.sock:ro --security-opt label=disable \
+  --read-only --tmpfs /run --security-opt no-new-privileges --memory 64m \
+  --health-cmd "wget -qO- http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  docker.io/linuxserver/socket-proxy:latest
+sudo podman run -d --name dozzle-agent --restart unless-stopped \
+  --network dozzle-agent --network dozzle-agent-internal \
+  -p 10.8.0.2:7007:7007 \
+  -e DOCKER_HOST=tcp://dozzle-agent-proxy:2375 -e DOZZLE_HOSTNAME=server-1 \
+  -e DOZZLE_ENABLE_ACTIONS=false -e DOZZLE_ENABLE_SHELL=false -e DOZZLE_NO_ANALYTICS=true \
+  -v /opt/dozzle-agent/data:/data:Z \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 128m \
+  --health-cmd '["/dozzle","healthcheck"]' --health-interval 30s --health-timeout 5s --health-retries 3 \
+  docker.io/amir20/dozzle:v11 agent
+```
+
+The hub is the same with the names `dozzle-proxy`, `dozzle`, `dozzle-internal`, the port `127.0.0.1:8080:8080`, the variables `DOZZLE_REMOTE_HOST`, `DOZZLE_REMOTE_AGENT`, `DOZZLE_AUTH_PROVIDER=simple` and the folder `/opt/dozzle/data`. The image has no shell, so the health check is in the JSON form. `--restart` does not survive a reboot of the host by itself: use Quadlet above for that, or enable `podman-restart.service`.
 
 <a id="en-certificate"></a>
 ## 🔑 Your own certificate
@@ -318,6 +425,110 @@ sudo systemctl start dozzle
 ```
 
 После перезагрузки всё запускается само.
+
+<a id="ru-podman-compose"></a>
+## 🦭 С Podman compose
+
+Те же compose-файлы плюс `compose.podman.yaml`: прокси читает сокет Podman вместо сокета Docker. `podman compose` запускает docker-compose или podman-compose — какой установлен.
+
+```sh
+sudo systemctl enable --now podman.socket
+cd dozzle-agent-socket-proxy/docker/agent        # или docker/hub
+cp .env.example .env
+nano .env
+echo COMPOSE_FILE=compose.yaml:compose.podman.yaml >> .env     # свой сертификат: допишите :compose.certs.yaml
+sudo podman compose up -d
+```
+
+Для хаба сначала создайте пользователя: `sudo tools/make-user.sh podman admin docker/hub/data`.
+
+<a id="ru-docker-run"></a>
+## 🐳 С Docker без compose
+
+**1. На каждом сервере, кроме хаба** (поменяйте адрес и имя):
+
+```sh
+sudo docker network create dozzle-agent
+sudo docker network create --internal dozzle-agent-internal
+sudo docker run -d --name dozzle-agent-proxy --restart unless-stopped --network dozzle-agent-internal \
+  -e CONTAINERS=1 -e ALLOW_LOGS=1 -e EVENTS=1 -e INFO=1 -e VERSION=1 -e PING=1 \
+  -e POST=0 -e ALLOW_START=0 -e ALLOW_STOP=0 -e ALLOW_RESTARTS=0 -e DISABLE_IPV6=1 -e LOG_LEVEL=warning \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  --read-only --tmpfs /run --security-opt no-new-privileges --memory 64m \
+  --health-cmd "wget -qO- http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  docker.io/linuxserver/socket-proxy:latest
+sudo docker create --name dozzle-agent --restart unless-stopped --network dozzle-agent-internal \
+  -p 10.8.0.2:7007:7007 \
+  -e DOCKER_HOST=tcp://dozzle-agent-proxy:2375 -e DOZZLE_HOSTNAME=server-1 \
+  -e DOZZLE_ENABLE_ACTIONS=false -e DOZZLE_ENABLE_SHELL=false -e DOZZLE_NO_ANALYTICS=true \
+  -v /opt/dozzle-agent/data:/data \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 128m \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  docker.io/amir20/dozzle:v11 agent
+sudo docker network connect dozzle-agent dozzle-agent
+sudo docker start dozzle-agent
+```
+
+**2. На хабе** (список ваших агентов):
+
+```sh
+sudo tools/make-user.sh docker admin /opt/dozzle/data      # спросит пароль
+sudo docker network create dozzle
+sudo docker network create --internal dozzle-internal
+sudo docker run -d --name dozzle-proxy --restart unless-stopped --network dozzle-internal \
+  -e CONTAINERS=1 -e ALLOW_LOGS=1 -e EVENTS=1 -e INFO=1 -e VERSION=1 -e PING=1 \
+  -e POST=0 -e ALLOW_START=0 -e ALLOW_STOP=0 -e ALLOW_RESTARTS=0 -e DISABLE_IPV6=1 -e LOG_LEVEL=warning \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  --read-only --tmpfs /run --security-opt no-new-privileges --memory 64m \
+  --health-cmd "wget -qO- http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  docker.io/linuxserver/socket-proxy:latest
+sudo docker create --name dozzle --restart unless-stopped --network dozzle-internal \
+  -p 127.0.0.1:8080:8080 \
+  -e "DOZZLE_REMOTE_HOST=tcp://dozzle-proxy:2375|main" \
+  -e "DOZZLE_REMOTE_AGENT=10.8.0.2:7007|server-1,10.8.0.3:7007|server-2" \
+  -e DOZZLE_AUTH_PROVIDER=simple -e DOZZLE_ENABLE_ACTIONS=false -e DOZZLE_ENABLE_SHELL=false -e DOZZLE_NO_ANALYTICS=true \
+  -v /opt/dozzle/data:/data --security-opt no-new-privileges \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  docker.io/amir20/dozzle:v11
+sudo docker network connect dozzle dozzle
+sudo docker start dozzle
+```
+
+Контейнеры создаются во внутренней сети и получают внешнюю до старта, так что до прокси снаружи не достать. В образе Dozzle нет ни оболочки, ни встроенной проверки здоровья, а `docker run` задаёт проверку только через оболочку, поэтому у этих двух контейнеров её нет: смотрите `docker logs dozzle-agent` («Agent listening») или берите compose, там она задана. Свой сертификат: добавьте агентам и хабу `-v /etc/dozzle-certs/dozzle_cert.pem:/dozzle_cert.pem:ro -v /etc/dozzle-certs/dozzle_key.pem:/dozzle_key.pem:ro`.
+
+<a id="ru-podman-run"></a>
+## 🦭 С Podman без Quadlet
+
+Как с Docker, отличий три: сокет Podman, `label=disable` для прокси на SELinux и обе сети сразу:
+
+```sh
+sudo systemctl enable --now podman.socket
+sudo podman network create dozzle-agent
+sudo podman network create --internal dozzle-agent-internal
+sudo podman run -d --name dozzle-agent-proxy --restart unless-stopped --network dozzle-agent-internal \
+  -e CONTAINERS=1 -e ALLOW_LOGS=1 -e EVENTS=1 -e INFO=1 -e VERSION=1 -e PING=1 \
+  -e POST=0 -e ALLOW_START=0 -e ALLOW_STOP=0 -e ALLOW_RESTARTS=0 -e DISABLE_IPV6=1 -e LOG_LEVEL=warning \
+  -v /run/podman/podman.sock:/var/run/docker.sock:ro --security-opt label=disable \
+  --read-only --tmpfs /run --security-opt no-new-privileges --memory 64m \
+  --health-cmd "wget -qO- http://127.0.0.1:2375/_ping >/dev/null 2>&1 || exit 1" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  docker.io/linuxserver/socket-proxy:latest
+sudo podman run -d --name dozzle-agent --restart unless-stopped \
+  --network dozzle-agent --network dozzle-agent-internal \
+  -p 10.8.0.2:7007:7007 \
+  -e DOCKER_HOST=tcp://dozzle-agent-proxy:2375 -e DOZZLE_HOSTNAME=server-1 \
+  -e DOZZLE_ENABLE_ACTIONS=false -e DOZZLE_ENABLE_SHELL=false -e DOZZLE_NO_ANALYTICS=true \
+  -v /opt/dozzle-agent/data:/data:Z \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 128m \
+  --health-cmd '["/dozzle","healthcheck"]' --health-interval 30s --health-timeout 5s --health-retries 3 \
+  docker.io/amir20/dozzle:v11 agent
+```
+
+Хаб — так же, с именами `dozzle-proxy`, `dozzle`, `dozzle-internal`, портом `127.0.0.1:8080:8080`, переменными `DOZZLE_REMOTE_HOST`, `DOZZLE_REMOTE_AGENT`, `DOZZLE_AUTH_PROVIDER=simple` и папкой `/opt/dozzle/data`. В образе нет оболочки, поэтому проверка здоровья в форме JSON. Сам по себе `--restart` перезагрузку хоста не переживает: для этого есть Quadlet выше или служба `podman-restart.service`.
 
 <a id="ru-certificate"></a>
 ## 🔑 Свой сертификат

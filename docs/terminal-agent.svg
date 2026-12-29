@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="416" viewBox="0 0 1000 416">
+  <!-- Terminal: the Podman agent from the README, then the open ports and two requests to the proxy (address and name are examples) -->
+  <style>
+    .cover { transform: translate(0px, 340px); }
+    .fin { opacity: 1; }
+    .t0 { transform: translate(405.2px, 0px); }
+    .c0 { opacity: 0; }
+    .t1 { transform: translate(481.1px, 0px); }
+    .c1 { opacity: 0; }
+    .t2 { transform: translate(666.5px, 0px); }
+    .c2 { opacity: 0; }
+    .t3 { transform: translate(556.9px, 0px); }
+    .c3 { opacity: 0; }
+    .t4 { transform: translate(438.9px, 0px); }
+    .c4 { opacity: 0; }
+    .t5 { transform: translate(455.8px, 0px); }
+    .c5 { opacity: 0; }
+    .t6 { transform: translate(902.6px, 0px); }
+    .c6 { opacity: 0; }
+    .t7 { transform: translate(616.0px, 0px); }
+    .c7 { opacity: 0; }
+    .t8 { transform: translate(717.1px, 0px); }
+    .c8 { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .cover { animation: cover 49.9s step-end infinite; }
+      .fin { animation: fin 49.9s step-end infinite; }
+      .blink { animation: blink 1s step-end infinite; }
+      .t0 { animation: t0 49.9s linear infinite; }
+      .c0 { animation: c0 49.9s step-end infinite; }
+      .t1 { animation: t1 49.9s linear infinite; }
+      .c1 { animation: c1 49.9s step-end infinite; }
+      .t2 { animation: t2 49.9s linear infinite; }
+      .c2 { animation: c2 49.9s step-end infinite; }
+      .t3 { animation: t3 49.9s linear infinite; }
+      .c3 { animation: c3 49.9s step-end infinite; }
+      .t4 { animation: t4 49.9s linear infinite; }
+      .c4 { animation: c4 49.9s step-end infinite; }
+      .t5 { animation: t5 49.9s linear infinite; }
+      .c5 { animation: c5 49.9s step-end infinite; }
+      .t6 { animation: t6 49.9s linear infinite; }
+      .c6 { animation: c6 49.9s step-end infinite; }
+      .t7 { animation: t7 49.9s linear infinite; }
+      .c7 { animation: c7 49.9s step-end infinite; }
+      .t8 { animation: t8 49.9s linear infinite; }
+      .c8 { animation: c8 49.9s step-end infinite; }
+    }
+    @keyframes cover { 0% { transform: translate(0px, 0px); } 1.60% { transform: translate(0px, 20px); } 7.26% { transform: translate(0px, 40px); } 13.68% { transform: translate(0px, 60px); } 22.45% { transform: translate(0px, 80px); } 22.89% { transform: translate(0px, 100px); } 26.54% { transform: translate(0px, 120px); } 33.71% { transform: translate(0px, 140px); } 40.21% { transform: translate(0px, 160px); } 40.65% { transform: translate(0px, 180px); } 44.30% { transform: translate(0px, 200px); } 50.96% { transform: translate(0px, 220px); } 54.61% { transform: translate(0px, 240px); } 65.23% { transform: translate(0px, 260px); } 73.50% { transform: translate(0px, 280px); } 77.15% { transform: translate(0px, 300px); } 86.42% { transform: translate(0px, 320px); } 90.07% { transform: translate(0px, 340px); } 100% { transform: translate(0px, 340px); } }
+    @keyframes fin { 0% { opacity: 0; } 90.07% { opacity: 1; } 100% { opacity: 1; } }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes t0 { 0%, 2.61% { transform: translate(0px, 0px); animation-timing-function: steps(47, end); } 6.56%, 100% { transform: translate(405.2px, 0px); } }
+    @keyframes c0 { 0% { opacity: 1; } 7.16% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes t1 { 0%, 8.26% { transform: translate(0px, 0px); animation-timing-function: steps(56, end); } 12.98%, 100% { transform: translate(481.1px, 0px); } }
+    @keyframes c1 { 0% { opacity: 1; } 13.58% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes t2 { 0%, 14.68% { transform: translate(0px, 0px); animation-timing-function: steps(78, end); } 21.25%, 100% { transform: translate(666.5px, 0px); } }
+    @keyframes c2 { 0% { opacity: 1; } 21.85% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes t3 { 0%, 27.54% { transform: translate(0px, 0px); animation-timing-function: steps(65, end); } 33.01%, 100% { transform: translate(556.9px, 0px); } }
+    @keyframes c3 { 0% { opacity: 1; } 33.61% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes t4 { 0%, 34.71% { transform: translate(0px, 0px); animation-timing-function: steps(51, end); } 39.01%, 100% { transform: translate(438.9px, 0px); } }
+    @keyframes c4 { 0% { opacity: 1; } 39.61% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes t5 { 0%, 45.30% { transform: translate(0px, 0px); animation-timing-function: steps(53, end); } 49.76%, 100% { transform: translate(455.8px, 0px); } }
+    @keyframes c5 { 0% { opacity: 1; } 50.36% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes t6 { 0%, 55.61% { transform: translate(0px, 0px); animation-timing-function: steps(106, end); } 64.53%, 100% { transform: translate(902.6px, 0px); } }
+    @keyframes c6 { 0% { opacity: 1; } 65.13% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes t7 { 0%, 66.24% { transform: translate(0px, 0px); animation-timing-function: steps(72, end); } 72.30%, 100% { transform: translate(616.0px, 0px); } }
+    @keyframes c7 { 0% { opacity: 1; } 72.90% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes t8 { 0%, 78.15% { transform: translate(0px, 0px); animation-timing-function: steps(84, end); } 85.22%, 100% { transform: translate(717.1px, 0px); } }
+    @keyframes c8 { 0% { opacity: 1; } 85.82% { opacity: 0; } 100% { opacity: 0; } }
+  </style>
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#1b1640"/></linearGradient>
+    <linearGradient id="tedge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9a5a"/><stop offset="0.5" stop-color="#9a5be0"/><stop offset="1" stop-color="#4aa8ff"/>
+    </linearGradient>
+    <clipPath id="win"><rect width="1000" height="416" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect width="1000" height="416" fill="#0e0b1f"/>
+  <g font-family="DejaVu Sans Mono, Noto Sans Mono, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+    <text x="24" y="70" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">sudo cp podman/agent/* /etc/containers/systemd/</tspan></text>
+    <text x="24" y="90" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">sudo nano /etc/containers/systemd/dozzle-agent.container</tspan></text>
+    <text x="24" y="110" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">grep -E '^PublishPort|HOSTNAME' /etc/containers/systemd/dozzle-agent.container</tspan></text>
+    <text x="24.0" y="130" fill="#f1eeff" xml:space="preserve" style="white-space:pre">PublishPort=</text>
+    <text x="125.2" y="130" fill="#ffe08a" font-weight="bold" xml:space="preserve" style="white-space:pre">10.8.0.2</text>
+    <text x="192.6" y="130" fill="#f1eeff" xml:space="preserve" style="white-space:pre">:7007:7007</text>
+    <text x="24.0" y="150" fill="#f1eeff" xml:space="preserve" style="white-space:pre">Environment=DOZZLE_HOSTNAME=</text>
+    <text x="260.0" y="150" fill="#ffe08a" font-weight="bold" xml:space="preserve" style="white-space:pre">server-1</text>
+    <text x="24" y="170" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">sudo systemctl daemon-reload &amp;&amp; sudo systemctl start dozzle-agent</tspan></text>
+    <text x="24" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">systemctl is-active dozzle-agent-proxy dozzle-agent</tspan></text>
+    <text x="24.0" y="210" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">active</text>
+    <text x="24.0" y="230" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">active</text>
+    <text x="24" y="250" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">ss -Hltn | awk '{print $4}' | grep -E ':(2375|7007)$'</tspan></text>
+    <text x="24.0" y="270" fill="#f1eeff" xml:space="preserve" style="white-space:pre">10.8.0.2:7007</text>
+    <text x="24" y="290" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">ip=$(sudo podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' dozzle-agent-proxy)</tspan></text>
+    <text x="24" y="310" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">curl -s -o /dev/null -w '%{http_code}\n' http://$ip:2375/containers/json</tspan></text>
+    <text x="24.0" y="330" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">200</text>
+    <text x="24" y="350" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">curl -s -o /dev/null -w '%{http_code}\n' -X POST http://$ip:2375/containers/web/stop</tspan></text>
+    <text x="24.0" y="370" fill="#ff6f7d" font-weight="bold" xml:space="preserve" style="white-space:pre">403</text>
+    <text x="24" y="390" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff"></tspan></text>
+  </g>
+    <g class="t0"><rect x="39.9" y="56" width="1000" height="19" fill="#0e0b1f"/><g class="c0"><rect class="blink" x="40.9" y="57" width="8.4" height="17" fill="#c9b8ff"/></g></g>
+    <g class="t1"><rect x="39.9" y="76" width="1000" height="19" fill="#0e0b1f"/><g class="c1"><rect class="blink" x="40.9" y="77" width="8.4" height="17" fill="#c9b8ff"/></g></g>
+    <g class="t2"><rect x="39.9" y="96" width="1000" height="19" fill="#0e0b1f"/><g class="c2"><rect class="blink" x="40.9" y="97" width="8.4" height="17" fill="#c9b8ff"/></g></g>
+    <g class="t3"><rect x="39.9" y="156" width="1000" height="19" fill="#0e0b1f"/><g class="c3"><rect class="blink" x="40.9" y="157" width="8.4" height="17" fill="#c9b8ff"/></g></g>
+    <g class="t4"><rect x="39.9" y="176" width="1000" height="19" fill="#0e0b1f"/><g class="c4"><rect class="blink" x="40.9" y="177" width="8.4" height="17" fill="#c9b8ff"/></g></g>
+    <g class="t5"><rect x="39.9" y="236" width="1000" height="19" fill="#0e0b1f"/><g class="c5"><rect class="blink" x="40.9" y="237" width="8.4" height="17" fill="#c9b8ff"/></g></g>
+    <g class="t6"><rect x="39.9" y="276" width="1000" height="19" fill="#0e0b1f"/><g class="c6"><rect class="blink" x="40.9" y="277" width="8.4" height="17" fill="#c9b8ff"/></g></g>
+    <g class="t7"><rect x="39.9" y="296" width="1000" height="19" fill="#0e0b1f"/><g class="c7"><rect class="blink" x="40.9" y="297" width="8.4" height="17" fill="#c9b8ff"/></g></g>
+    <g class="t8"><rect x="39.9" y="336" width="1000" height="19" fill="#0e0b1f"/><g class="c8"><rect class="blink" x="40.9" y="337" width="8.4" height="17" fill="#c9b8ff"/></g></g>
+    <g class="fin"><rect class="blink" x="40.9" y="377" width="8.4" height="17" fill="#c9b8ff"/></g>
+    <rect class="cover" x="0" y="55" width="1000" height="456" fill="#0e0b1f"/>
+    <rect width="1000" height="40" fill="url(#bar)"/>
+    <rect y="40" width="1000" height="1" fill="#3a2f72"/>
+  </g>
+  <circle cx="22" cy="20" r="6.5" fill="#ff5f57"/><circle cx="42" cy="20" r="6.5" fill="#febc2e"/><circle cx="62" cy="20" r="6.5" fill="#28c840"/>
+  <text x="500" y="25" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#a99be0" text-anchor="middle" xml:space="preserve">user@server-1: ~/dozzle-agent-socket-proxy</text>
+  <rect x="865" y="10" width="121" height="20" rx="10" fill="#120f26" stroke="#9a5be0" stroke-opacity="0.6"/>
+  <text x="925.677" y="24" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">agent · Podman</text>
+  <rect x="1" y="1" width="998" height="414" rx="13" fill="none" stroke="url(#tedge)" stroke-opacity="0.55" stroke-width="2"/>
+</svg>

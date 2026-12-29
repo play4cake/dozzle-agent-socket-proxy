@@ -3,11 +3,13 @@
 <p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Podman-ready-892CA0?logo=podman&logoColor=white" alt="Podman">
-  <img src="https://img.shields.io/badge/Dozzle-v11-30d475" alt="Dozzle v11">
-  <img src="https://img.shields.io/badge/socket-read--only-9a5be0" alt="read-only socket">
-  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT">
+  <a href="https://github.com/play4cake/dozzle-agent-socket-proxy/releases"><img src="https://img.shields.io/github/v/release/play4cake/dozzle-agent-socket-proxy?style=flat-square&amp;color=7cc4ff&amp;labelColor=231b4a" alt="Release"></a>
+  <a href="https://github.com/play4cake/dozzle-agent-socket-proxy/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/dozzle-agent-socket-proxy/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=231b4a" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/dozzle-agent-socket-proxy?style=flat-square&amp;color=a99be0&amp;labelColor=231b4a" alt="License: MIT"></a>
+  <img src="docs/badges/docker.svg" alt="Docker with compose">
+  <img src="docs/badges/podman-quadlet.svg" alt="Podman 5 with Quadlet">
+  <img src="docs/badges/dozzle.svg" alt="Dozzle v11">
+  <img src="docs/badges/read-only-socket.svg" alt="The socket is behind a read-only proxy">
 </p>
 
 <a id="contents"></a>
@@ -40,8 +42,20 @@ Normally each agent gets the Docker socket, and the socket is the same as root. 
 
 There are ready files for **Docker** (compose) and **Podman** (Quadlet). You can mix them: a Docker hub shows Podman servers and the other way round.
 
+| | |
+|---|---|
+| 🪵 **Shows** | live logs, stats and events of all containers from all servers on one Dozzle page |
+| 🛡️ **Socket** | only the proxy has it; the agent and the hub can read and nothing else |
+| 🔒 **Network** | the agent listens on one private address, port 7007; the proxy port is not published |
+| 🔑 **Access** | a login on the page; your own certificate between the hub and the agents if you want |
+| 🧪 **Tested** | every change on real Docker and Podman in CI |
+
 <a id="en-how-it-works"></a>
 ## 🧩 How it works
+
+<p align="center"><img src="docs/how-it-works.png" alt="How it works: the browser opens the hub through a reverse proxy, the hub reads agents over a private network, every agent reads its server through a read-only socket proxy" width="100%"></p>
+
+<details><summary>The same as a small diagram</summary>
 
 ```mermaid
 flowchart LR
@@ -53,9 +67,13 @@ flowchart LR
   end
 ```
 
+</details>
+
 The hub reads its own containers through the same kind of proxy.
 
 > ℹ️ The Dozzle docs say that an agent can't be used with a socket proxy. It does work: the agent reads the usual `DOCKER_HOST` variable. But the Dozzle authors don't support this, so a future version may break it. Every change here is tested on real Docker and Podman in CI, and the files stay on the major version `v11`.
+
+<p align="center"><img src="docs/terminal-tests.png" alt="Terminal: the CI test with a Docker hub and a Podman agent, all checks are ok" width="100%"><br><sub>What <code>tests/real-engine.sh</code> prints in CI (only for a throwaway machine). Lines that start with a host ID are cut out.</sub></p>
 
 <a id="en-what-you-need"></a>
 ## 📦 What you need
@@ -128,6 +146,10 @@ sudo systemctl start dozzle
 ```
 
 The units start by themselves after a reboot.
+
+<p align="center"><img src="docs/terminal-agent.svg" alt="Terminal: the agent is started with Podman, only the private address listens on 7007, the proxy answers 200 to reading and 403 to a stop" width="100%"><br><sub>The agent, with a check: reading gives 200, a stop gives 403.</sub></p>
+
+<p align="center"><img src="docs/terminal-hub.png" alt="Terminal: a user for the page, two agents in the hub unit, both services are active, without a login the answer is 401" width="100%"><br><sub>The hub: without a login the logs are refused.</sub></p>
 
 <a id="en-podman-compose"></a>
 ## 🦭 With Podman compose
@@ -238,6 +260,8 @@ The hub is the same with the names `dozzle-proxy`, `dozzle`, `dozzle-internal`, 
 
 The hub and the agents talk over TLS, but the certificate is built into the Dozzle image and is **the same for everyone**. Anyone who can reach port 7007 can connect with their own Dozzle. A private address protects you from the internet. Your own certificate also protects you inside the private network.
 
+<p align="center"><img src="docs/certificates.png" alt="With the built-in certificate any Dozzle in the private network connects to the agent, with your own only your hub does" width="100%"></p>
+
 Make it once, on any server, in the folder of this repository:
 
 ```sh
@@ -268,6 +292,8 @@ After that an agent does not answer a hub without your certificate. `dozzle_key.
 
 <a id="en-safety"></a>
 ## 🔒 Safety
+
+<p align="center"><img src="docs/proxy-rules.png" alt="Requests to the proxy: ping, version, info, list, inspect and logs get 200; stop, restart, kill, exec, create, delete, export, images, networks, volumes and secrets get 403" width="100%"></p>
 
 - **Never open port 7007 to the internet.** Set the private address, not `0.0.0.0`. Docker opens published ports past `ufw`, so a firewall rule may not help.
 - **The proxy port 2375 is not published.** It lives in an internal network where only the proxy and Dozzle are. Programs on the server itself can still reach it, so this setup is not for servers with users you don't trust.
@@ -337,8 +363,20 @@ Found a bug? Open an [issue](https://github.com/play4cake/dozzle-agent-socket-pr
 
 Есть готовые файлы для **Docker** (compose) и **Podman** (Quadlet). Их можно смешивать: хаб на Docker показывает серверы с Podman, и наоборот.
 
+| | |
+|---|---|
+| 🪵 **Показывает** | живые логи, нагрузку и события всех контейнеров со всех серверов на одной странице Dozzle |
+| 🛡️ **Сокет** | есть только у прокси; агент и хаб могут читать, и больше ничего |
+| 🔒 **Сеть** | агент слушает один частный адрес, порт 7007; порт прокси не публикуется |
+| 🔑 **Доступ** | вход по паролю на странице; при желании свой сертификат между хабом и агентами |
+| 🧪 **Проверено** | каждое изменение на настоящих Docker и Podman в CI |
+
 <a id="ru-how-it-works"></a>
 ## 🧩 Как это работает
+
+<p align="center"><img src="docs/how-it-works.png" alt="Как работает: браузер открывает хаб через обратный прокси, хаб читает агентов по частной сети, каждый агент читает свой сервер через прокси сокета только для чтения" width="100%"><br><sub>Схема (подписи на английском)</sub></p>
+
+<details><summary>То же маленькой схемой</summary>
 
 ```mermaid
 flowchart LR
@@ -350,9 +388,13 @@ flowchart LR
   end
 ```
 
+</details>
+
 Свои контейнеры хаб читает через такой же прокси.
 
 > ℹ️ В документации Dozzle написано, что агент нельзя использовать с прокси сокета. На деле это работает: агент читает обычную переменную `DOCKER_HOST`. Но авторы Dozzle такую схему не поддерживают, и будущая версия может её сломать. Каждое изменение здесь проверяется в CI на настоящих Docker и Podman, а в файлах указана мажорная версия `v11`.
+
+<p align="center"><img src="docs/terminal-tests.png" alt="Терминал: тест в CI с хабом на Docker и агентом на Podman, все проверки прошли" width="100%"><br><sub>Что печатает <code>tests/real-engine.sh</code> в CI (только для одноразовой машины). Строки с ID хоста вырезаны.</sub></p>
 
 <a id="ru-what-you-need"></a>
 ## 📦 Что нужно
@@ -425,6 +467,10 @@ sudo systemctl start dozzle
 ```
 
 После перезагрузки всё запускается само.
+
+<p align="center"><img src="docs/terminal-agent.svg" alt="Терминал: агент запущен в Podman, порт 7007 слушает только частный адрес, прокси отвечает 200 на чтение и 403 на остановку" width="100%"><br><sub>Агент и проверка: на чтение ответ 200, на остановку 403.</sub></p>
+
+<p align="center"><img src="docs/terminal-hub.png" alt="Терминал: пользователь для страницы, два агента в юните хаба, обе службы работают, без входа ответ 401" width="100%"><br><sub>Хаб: без входа логи не отдаются.</sub></p>
 
 <a id="ru-podman-compose"></a>
 ## 🦭 С Podman compose
@@ -535,6 +581,8 @@ sudo podman run -d --name dozzle-agent --restart unless-stopped \
 
 Хаб и агенты общаются по TLS, но сертификат встроен в образ Dozzle и **одинаков у всех**. Кто достанет до порта 7007, тот подключится своим Dozzle. Частный адрес защищает от интернета. Свой сертификат защищает ещё и внутри частной сети.
 
+<p align="center"><img src="docs/certificates.png" alt="Со встроенным сертификатом к агенту подключится любой Dozzle из частной сети, со своим только ваш хаб" width="100%"><br><sub>Подписи на английском</sub></p>
+
 Создайте его один раз, на любом сервере, в папке этого репозитория:
 
 ```sh
@@ -565,6 +613,8 @@ sudo tools/make-certs.sh docker ./certs      # или: podman
 
 <a id="ru-safety"></a>
 ## 🔒 Безопасность
+
+<p align="center"><img src="docs/proxy-rules.png" alt="Запросы к прокси: ping, version, info, список, inspect и логи получают 200; stop, restart, kill, exec, создание, удаление, export, образы, сети, тома и секреты получают 403" width="100%"><br><sub>Подписи на английском</sub></p>
 
 - **Никогда не открывайте порт 7007 в интернет.** Указывайте частный адрес, а не `0.0.0.0`. Docker открывает порты в обход `ufw`, поэтому правило файрвола может не помочь.
 - **Порт прокси 2375 наружу не опубликован.** Он живёт во внутренней сети, где есть только прокси и Dozzle. Программы на самом сервере до него всё же достанут, поэтому схема не подходит для серверов с пользователями, которым вы не доверяете.

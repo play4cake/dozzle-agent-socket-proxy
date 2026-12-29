@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="416" viewBox="0 0 1000 416">
+  <!-- Terminal: the Podman hub from the README with a user and two agents; without a login the logs are refused (addresses and names are examples) -->
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#1b1640"/></linearGradient>
+    <linearGradient id="tedge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9a5a"/><stop offset="0.5" stop-color="#9a5be0"/><stop offset="1" stop-color="#4aa8ff"/>
+    </linearGradient>
+    <clipPath id="win"><rect width="1000" height="416" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect width="1000" height="416" fill="#0e0b1f"/>
+  <g font-family="DejaVu Sans Mono, Noto Sans Mono, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+    <text x="24" y="70" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">sudo tools/make-user.sh podman admin /opt/dozzle/data</tspan></text>
+    <text x="24.0" y="90" fill="#f1eeff" xml:space="preserve" style="white-space:pre">Password for admin: </text>
+    <text x="24.0" y="110" fill="#f1eeff" xml:space="preserve" style="white-space:pre">done: /opt/dozzle/data/users.yml</text>
+    <text x="24" y="130" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">sudo stat -c '%a %U' /opt/dozzle/data/users.yml</tspan></text>
+    <text x="24.0" y="150" fill="#f1eeff" xml:space="preserve" style="white-space:pre">600 root</text>
+    <text x="24" y="170" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">sudo cp podman/hub/* /etc/containers/systemd/</tspan></text>
+    <text x="24" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">sudo nano /etc/containers/systemd/dozzle.container</tspan></text>
+    <text x="24" y="210" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">grep REMOTE /etc/containers/systemd/dozzle.container</tspan></text>
+    <text x="24.0" y="230" fill="#f1eeff" xml:space="preserve" style="white-space:pre">Environment=DOZZLE_REMOTE_HOST=tcp://dozzle-proxy:2375|</text>
+    <text x="487.6" y="230" fill="#ffe08a" font-weight="bold" xml:space="preserve" style="white-space:pre">main</text>
+    <text x="24.0" y="250" fill="#f1eeff" xml:space="preserve" style="white-space:pre">Environment=DOZZLE_REMOTE_AGENT=</text>
+    <text x="293.8" y="250" fill="#ffe08a" font-weight="bold" xml:space="preserve" style="white-space:pre">10.8.0.2:7007|server-1,10.8.0.3:7007|server-2</text>
+    <text x="24" y="270" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">sudo systemctl daemon-reload &amp;&amp; sudo systemctl start dozzle</tspan></text>
+    <text x="24" y="290" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">systemctl is-active dozzle-proxy dozzle</tspan></text>
+    <text x="24.0" y="310" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">active</text>
+    <text x="24.0" y="330" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">active</text>
+    <text x="24" y="350" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/events/stream</tspan></text>
+    <text x="24.0" y="370" fill="#ff6f7d" font-weight="bold" xml:space="preserve" style="white-space:pre">401</text>
+    <text x="24" y="390" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff"></tspan></text>
+  </g>
+    <rect x="40.9" y="377" width="8.4" height="17" fill="#c9b8ff"/>
+    <rect width="1000" height="40" fill="url(#bar)"/>
+    <rect y="40" width="1000" height="1" fill="#3a2f72"/>
+  </g>
+  <circle cx="22" cy="20" r="6.5" fill="#ff5f57"/><circle cx="42" cy="20" r="6.5" fill="#febc2e"/><circle cx="62" cy="20" r="6.5" fill="#28c840"/>
+  <text x="500" y="25" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#a99be0" text-anchor="middle" xml:space="preserve">user@main: ~/dozzle-agent-socket-proxy</text>
+  <rect x="876" y="10" width="110" height="20" rx="10" fill="#120f26" stroke="#9a5be0" stroke-opacity="0.6"/>
+  <text x="931.102" y="24" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">hub · Podman</text>
+  <rect x="1" y="1" width="998" height="414" rx="13" fill="none" stroke="url(#tedge)" stroke-opacity="0.55" stroke-width="2"/>
+</svg>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="756" viewBox="0 0 1000 756">
+  <!-- Terminal: what tests/real-engine.sh prints with a Docker hub and a Podman agent; lines that start with a host ID are cut out by the second grep -->
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#1b1640"/></linearGradient>
+    <linearGradient id="tedge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9a5a"/><stop offset="0.5" stop-color="#9a5be0"/><stop offset="1" stop-color="#4aa8ff"/>
+    </linearGradient>
+    <clipPath id="win"><rect width="1000" height="756" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect width="1000" height="756" fill="#0e0b1f"/>
+  <g font-family="DejaVu Sans Mono, Noto Sans Mono, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+    <text x="24" y="70" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">sudo env CI=true tests/real-engine.sh docker podman | grep -E '^(==|ok)' | grep -vE '^ok +[0-9a-f-]{20,}:'</tspan></text>
+    <text x="24.0" y="90" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">== a container that writes a line every second</text>
+    <text x="24.0" y="110" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">== agent on podman, hub on docker</text>
+    <text x="24.0" y="130" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="130" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    no logs without a login</text>
+    <text x="24.0" y="150" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="150" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    wrong password is refused</text>
+    <text x="24.0" y="170" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="170" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    login works</text>
+    <text x="24.0" y="190" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="190" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    hub sees 2 hosts, expected 2</text>
+    <text x="24.0" y="210" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="210" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    the page knows the host main</text>
+    <text x="24.0" y="230" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="230" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    the page knows the host server-1</text>
+    <text x="24.0" y="250" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">== the proxy only reads</text>
+    <text x="24.0" y="270" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="270" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    dozzle-agent-proxy: reading works</text>
+    <text x="24.0" y="290" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="290" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    dozzle-agent-proxy: everything else is refused</text>
+    <text x="24.0" y="310" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="310" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    dozzle-proxy: reading works</text>
+    <text x="24.0" y="330" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="330" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    dozzle-proxy: everything else is refused</text>
+    <text x="24.0" y="350" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">== ports</text>
+    <text x="24.0" y="370" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="370" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    2375 is closed, 7007 listens only on the given address</text>
+    <text x="24.0" y="390" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">== own certificate</text>
+    <text x="24.0" y="410" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="410" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    no logs without a login</text>
+    <text x="24.0" y="430" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="430" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    wrong password is refused</text>
+    <text x="24.0" y="450" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="450" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    login works</text>
+    <text x="24.0" y="470" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="470" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    hub sees 1 hosts, expected 1</text>
+    <text x="24.0" y="490" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="490" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    the page knows the host main</text>
+    <text x="24.0" y="510" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="510" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    a hub without the certificate does not see the agent</text>
+    <text x="24.0" y="530" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="530" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    no logs without a login</text>
+    <text x="24.0" y="550" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="550" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    wrong password is refused</text>
+    <text x="24.0" y="570" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="570" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    login works</text>
+    <text x="24.0" y="590" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="590" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    hub sees 2 hosts, expected 2</text>
+    <text x="24.0" y="610" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="610" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    the page knows the host main</text>
+    <text x="24.0" y="630" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="630" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    the page knows the host server-1</text>
+    <text x="24.0" y="650" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="650" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    with the certificate on both sides it works</text>
+    <text x="24.0" y="670" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">== remove Podman units like in README</text>
+    <text x="24.0" y="690" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">ok</text>
+    <text x="40.9" y="690" fill="#f1eeff" xml:space="preserve" style="white-space:pre">    nothing left</text>
+    <text x="24.0" y="710" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">== all good: hub on docker, agent on podman</text>
+    <text x="24" y="730" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff"></tspan></text>
+  </g>
+    <rect x="40.9" y="717" width="8.4" height="17" fill="#c9b8ff"/>
+    <rect width="1000" height="40" fill="url(#bar)"/>
+    <rect y="40" width="1000" height="1" fill="#3a2f72"/>
+  </g>
+  <circle cx="22" cy="20" r="6.5" fill="#ff5f57"/><circle cx="42" cy="20" r="6.5" fill="#febc2e"/><circle cx="62" cy="20" r="6.5" fill="#28c840"/>
+  <text x="500" y="25" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#a99be0" text-anchor="middle" xml:space="preserve">runner@ci: ~/dozzle-agent-socket-proxy</text>
+  <rect x="916" y="10" width="70" height="20" rx="10" fill="#120f26" stroke="#9a5be0" stroke-opacity="0.6"/>
+  <text x="951.227" y="24" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">CI test</text>
+  <rect x="1" y="1" width="998" height="754" rx="13" fill="none" stroke="url(#tedge)" stroke-opacity="0.55" stroke-width="2"/>
+</svg>

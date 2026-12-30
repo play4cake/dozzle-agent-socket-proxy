@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Opens the hub like a browser: login, hosts, live logs, no actions.
-WATCH=45 in the environment: look for 45 seconds and fail if there are more hosts than names.
-Usage: check_hub.py URL USER PASSWORD CONTAINER TEXT HOST_NAME..."""
+"""EN: Opens the hub like a browser: login, hosts, live logs, no actions.
+   WATCH=45 in the environment: look for 45 seconds and fail if there are more hosts than names.
+   Usage: check_hub.py URL USER PASSWORD CONTAINER TEXT HOST_NAME...
+RU: Открывает хаб как браузер: вход, хосты, живые журналы, никаких действий.
+   WATCH=45 в окружении: смотреть 45 секунд и считать ошибкой, если хостов больше, чем имён.
+   Запуск: check_hub.py URL ПОЛЬЗОВАТЕЛЬ ПАРОЛЬ КОНТЕЙНЕР ТЕКСТ ИМЯ_ХОСТА...
+"""
 import http.cookiejar, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 url, user, password, container, text, *names = sys.argv[1:]
@@ -17,7 +21,9 @@ def status(opener, path, data=None):
 
 
 def events(opener, path, seconds):
-    """server-sent events as (name, data)"""
+    """EN: server-sent events as (name, data)
+    RU: события, которые присылает сервер (server-sent events), в виде (имя, данные)
+    """
     end, name = time.time() + seconds, ""
     with opener.open(url + path, timeout=seconds) as r:
         while time.time() < end:
@@ -42,7 +48,9 @@ need(status(browser, "/api/token", {"username": user, "password": password}) == 
 
 hosts = {}
 watch = int(os.environ.get("WATCH", "0"))
-deadline = time.time() + (watch or 90)        # the hub retries an agent every 30 seconds
+# EN: the hub retries an agent every 30 seconds
+# RU: хаб повторяет подключение к агенту каждые 30 секунд
+deadline = time.time() + (watch or 90)
 while (watch or len(hosts) < len(names)) and time.time() < deadline:
     try:
         for name, data in events(browser, "/api/events/stream", 10):

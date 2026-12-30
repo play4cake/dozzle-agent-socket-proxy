@@ -1,5 +1,7 @@
-# Your own certificate instead of the one built into every Dozzle image (tools/make-certs.sh).
-# Turn it on in .env: COMPOSE_FILE=compose.yaml:compose.certs.yaml
+# EN: Your own certificate instead of the one built into every Dozzle image (tools/make-certs.sh).
+#   Turn it on in .env: COMPOSE_FILE=compose.yaml:compose.certs.yaml
+# RU: Свой сертификат вместо встроенного в каждый образ Dozzle (tools/make-certs.sh).
+#   Включается в .env: COMPOSE_FILE=compose.yaml:compose.certs.yaml
 services:
   dozzle:
     volumes:

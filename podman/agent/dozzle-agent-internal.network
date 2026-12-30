@@ -1,4 +1,4 @@
-# Dozzle agent <-> socket proxy, no way out
+# Dozzle agent <-> socket proxy, no way out · агент Dozzle <-> прокси сокета, выхода наружу нет
 [Network]
 NetworkName=dozzle-agent-internal
 Internal=true

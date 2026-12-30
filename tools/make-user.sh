@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Creates users.yml with one user for the Dozzle web page.
-# Usage: sudo tools/make-user.sh docker|podman NAME DATA_DIR
-#   Docker: DATA_DIR is docker/hub/data, Podman: /opt/dozzle/data
-# The password is asked, or taken from DOZZLE_PASSWORD.
+# EN: Creates users.yml with one user for the Dozzle web page.
+#   Usage: sudo tools/make-user.sh docker|podman NAME DATA_DIR
+#     Docker: DATA_DIR is docker/hub/data, Podman: /opt/dozzle/data
+#   The password is asked, or taken from DOZZLE_PASSWORD.
+# RU: Создаёт users.yml с одним пользователем для веб-страницы Dozzle.
+#   Запуск: sudo tools/make-user.sh docker|podman ИМЯ ПАПКА_ДАННЫХ
+#     Docker: ПАПКА_ДАННЫХ - docker/hub/data, Podman: /opt/dozzle/data
+#   Пароль спрашивается или берётся из DOZZLE_PASSWORD.
 set -euo pipefail
-usage() { sed -n '2,5s/^# //p' "$0" >&2; exit 1; }
+usage() {
+  case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in ru*) l=RU ;; *) l=EN ;; esac
+  awk -v l="$l:" 'NR > 1 && !/^#/ {exit} /^# (EN|RU): / {on = $2 == l; sub(/(EN|RU): /, "")} on {sub(/^# ?/, ""); print}' "$0" >&2
+  exit 1
+}
 [[ $# -eq 3 && ( "$1" == docker || "$1" == podman ) ]] || usage
 [[ $EUID -eq 0 ]] || { echo "run it with sudo" >&2; exit 1; }
 engine="$1"; name="$2"; dir="$3"
@@ -18,7 +26,7 @@ bytes=$(printf %s "$DOZZLE_PASSWORD" | wc -c)
 umask 077
 mkdir -p "$dir"
 tmp="$(mktemp "$dir/.users.XXXXXX")"; trap 'rm -f "$tmp"' EXIT
-# through stdin, so the password is not in the process list
+# through stdin, so the password is not in the process list · через stdin, чтобы пароля не было в списке процессов
 printf '%s\n' "$DOZZLE_PASSWORD" | "$engine" run --rm -i --network none docker.io/amir20/dozzle:v11 \
   generate "$name" --name "$name" > "$tmp"
 grep -qE '^ +password: .{50,}' "$tmp" || { echo "Dozzle did not return a password hash" >&2; exit 1; }

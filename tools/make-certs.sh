@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
-# Creates your own certificate for the hub and the agents. Run it once, then copy
-# the same two files to every server.
-# Usage: sudo tools/make-certs.sh docker|podman DIR
+# EN: Creates your own certificate for the hub and the agents. Run it once, then copy
+#   the same two files to every server.
+#   Usage: sudo tools/make-certs.sh docker|podman DIR
+# RU: Создаёт свой сертификат для хаба и агентов. Запустите один раз, потом скопируйте
+#   те же два файла на каждый сервер.
+#   Запуск: sudo tools/make-certs.sh docker|podman ПАПКА
 set -euo pipefail
-[[ $# -eq 2 && ( "$1" == docker || "$1" == podman ) ]] || { sed -n '2,4s/^# //p' "$0" >&2; exit 1; }
+usage() {
+  case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in ru*) l=RU ;; *) l=EN ;; esac
+  awk -v l="$l:" 'NR > 1 && !/^#/ {exit} /^# (EN|RU): / {on = $2 == l; sub(/(EN|RU): /, "")} on {sub(/^# ?/, ""); print}' "$0" >&2
+  exit 1
+}
+[[ $# -eq 2 && ( "$1" == docker || "$1" == podman ) ]] || usage
 [[ $EUID -eq 0 ]] || { echo "run it with sudo" >&2; exit 1; }
 [[ ! -e "$2/dozzle_key.pem" ]] || { echo "$2/dozzle_key.pem already exists" >&2; exit 1; }
 umask 077

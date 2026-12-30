@@ -1,8 +1,10 @@
-# Dozzle agent behind a read-only socket proxy. Run it on every server except the hub.
+# EN: Dozzle agent behind a read-only socket proxy. Run it on every server except the hub.
+# RU: Агент Dozzle за прокси сокета, который разрешает только чтение. Запускайте на каждом сервере, кроме хаба.
 name: dozzle-agent
 
 services:
-  # The only container with the Docker socket. It answers read requests and nothing else.
+  # EN: The only container with the Docker socket. It answers read requests and nothing else.
+  # RU: Единственный контейнер с сокетом Docker. Он отвечает на запросы чтения и больше ни на что.
   socket-proxy:
     image: docker.io/linuxserver/socket-proxy:latest
     container_name: dozzle-agent-proxy
@@ -10,13 +12,15 @@ services:
     networks: [internal]
     expose: ["2375"]
     environment:
-      CONTAINERS: "1"     # list, inspect, stats
-      ALLOW_LOGS: "1"     # this image needs it for logs, CONTAINERS alone gives 403
+      CONTAINERS: "1"     # list, inspect, stats · список, подробности, статистика
+      # EN: this image needs it for logs, CONTAINERS alone gives 403
+      # RU: этому образу нужно для журналов, с одним CONTAINERS будет 403
+      ALLOW_LOGS: "1"
       EVENTS: "1"
       INFO: "1"
       VERSION: "1"
       PING: "1"
-      POST: "0"           # no changes at all
+      POST: "0"           # no changes at all · никаких изменений
       ALLOW_START: "0"
       ALLOW_STOP: "0"
       ALLOW_RESTARTS: "0"
@@ -37,7 +41,7 @@ services:
       start_period: 15s
 
   agent:
-    image: docker.io/amir20/dozzle:v11     # same major version as the hub
+    image: docker.io/amir20/dozzle:v11     # same major version as the hub · та же основная версия, что у хаба
     container_name: dozzle-agent
     command: ["agent"]
     restart: unless-stopped
@@ -58,7 +62,9 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     read_only: true
-    tmpfs: ["/tmp"]       # the agent does not start without a writable /tmp
+    # EN: the agent does not start without a writable /tmp
+    # RU: без доступного для записи /tmp агент не запускается
+    tmpfs: ["/tmp"]
     mem_limit: 128m
     logging: { driver: json-file, options: { max-size: "2m", max-file: "3" } }
     healthcheck:
@@ -70,4 +76,4 @@ services:
 
 networks:
   internal:
-    internal: true        # no way out; only the proxy and the agent are here
+    internal: true  # no way out; only the proxy and the agent are here · выхода наружу нет; здесь только прокси и агент

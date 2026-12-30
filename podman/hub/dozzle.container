@@ -1,4 +1,5 @@
-# Dozzle hub: the web page. Its own Podman socket is behind the same read-only proxy.
+# EN: Dozzle hub: the web page. Its own Podman socket is behind the same read-only proxy.
+# RU: Хаб Dozzle: веб-страница. Его собственный сокет Podman закрыт таким же прокси только для чтения.
 [Unit]
 Description=Dozzle
 Wants=network-online.target dozzle-proxy.service
@@ -11,19 +12,21 @@ AutoUpdate=registry
 Notify=healthy
 Network=dozzle.network
 Network=dozzle-internal.network
-# keep 127.0.0.1 and put a reverse proxy with HTTPS in front
+# EN: keep 127.0.0.1 and put a reverse proxy with HTTPS in front
+# RU: оставьте 127.0.0.1 и поставьте впереди обратный прокси с HTTPS
 PublishPort=127.0.0.1:8080:8080
-# the name after | is this server in the Dozzle menu
+# the name after | is this server in the Dozzle menu · после | стоит имя этого сервера в меню Dozzle
 Environment=DOZZLE_REMOTE_HOST=tcp://dozzle-proxy:2375|main
-# CHANGE: your agents, address:port|name, separated by commas
+# CHANGE: your agents, address:port|name, separated by commas · ЗАМЕНИТЕ: ваши агенты, адрес:порт|имя, через запятую
 Environment=DOZZLE_REMOTE_AGENT=10.8.0.2:7007|server-1,10.8.0.3:7007|server-2
-# users are in /opt/dozzle/data/users.yml (tools/make-user.sh)
+# EN: users are in /opt/dozzle/data/users.yml (tools/make-user.sh)
+# RU: пользователи в /opt/dozzle/data/users.yml (tools/make-user.sh)
 Environment=DOZZLE_AUTH_PROVIDER=simple
 Environment=DOZZLE_ENABLE_ACTIONS=false DOZZLE_ENABLE_SHELL=false DOZZLE_NO_ANALYTICS=true
 Volume=/opt/dozzle/data:/data:Z
 NoNewPrivileges=true
 LogDriver=journald
-# the image has no shell, so only the JSON form works
+# the image has no shell, so only the JSON form works · в образе нет оболочки, поэтому работает только форма JSON
 HealthCmd=["/dozzle","healthcheck"]
 HealthInterval=30s
 HealthTimeout=10s

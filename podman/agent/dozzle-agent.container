@@ -1,36 +1,40 @@
-# Dozzle agent behind a read-only socket proxy. Run it on every server except the hub.
+# EN: Dozzle agent behind a read-only socket proxy. Run it on every server except the hub.
+# RU: Агент Dozzle за прокси сокета, который разрешает только чтение. Запускайте на каждом сервере, кроме хаба.
 [Unit]
 Description=Dozzle agent
 Wants=network-online.target dozzle-agent-proxy.service
-# With WireGuard add your interface, for example: After=wg-quick@wg0.service
+# EN: With WireGuard add your interface, for example: After=wg-quick@wg0.service
+# RU: С WireGuard добавьте свой интерфейс, например: After=wg-quick@wg0.service
 After=network-online.target dozzle-agent-proxy.service
 
 [Container]
 ContainerName=dozzle-agent
-# same major version as the hub
+# same major version as the hub · та же основная версия, что у хаба
 Image=docker.io/amir20/dozzle:v11
 AutoUpdate=registry
 Notify=healthy
 Exec=agent
 Network=dozzle-agent.network
 Network=dozzle-agent-internal.network
-# CHANGE 127.0.0.1 to the private address of THIS server (WireGuard, Tailscale or LAN).
-# Never use 0.0.0.0 or a public address: the port gives access to all logs.
+# EN: CHANGE 127.0.0.1 to the private address of THIS server (WireGuard, Tailscale or LAN).
+#   Never use 0.0.0.0 or a public address: the port gives access to all logs.
+# RU: ЗАМЕНИТЕ 127.0.0.1 на частный адрес ЭТОГО сервера (WireGuard, Tailscale или локальная сеть).
+#   Никогда не ставьте 0.0.0.0 или публичный адрес: порт открывает доступ ко всем журналам.
 PublishPort=127.0.0.1:7007:7007
 ExposeHostPort=7007
 Environment=DOCKER_HOST=tcp://dozzle-agent-proxy:2375
-# CHANGE the name in the Dozzle menu
+# CHANGE the name in the Dozzle menu · ЗАМЕНИТЕ имя в меню Dozzle
 Environment=DOZZLE_HOSTNAME=server-1
 Environment=DOZZLE_ENABLE_ACTIONS=false DOZZLE_ENABLE_SHELL=false DOZZLE_NO_ANALYTICS=true
 Volume=/opt/dozzle-agent/data:/data:Z
 ReadOnly=true
-# the agent does not start without a writable /tmp
+# the agent does not start without a writable /tmp · без доступного для записи /tmp агент не запускается
 Tmpfs=/tmp
 NoNewPrivileges=true
 DropCapability=ALL
 PodmanArgs=--memory=128m
 LogDriver=journald
-# the image has no shell, so only the JSON form works
+# the image has no shell, so only the JSON form works · в образе нет оболочки, поэтому работает только форма JSON
 HealthCmd=["/dozzle","healthcheck"]
 HealthInterval=30s
 HealthTimeout=5s

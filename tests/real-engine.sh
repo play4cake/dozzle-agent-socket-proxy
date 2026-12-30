@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
-# Real test: the hub on one engine, the agent on the other, both on this machine.
-# Only for a throwaway machine (CI): it creates and removes containers, networks and units.
-# Usage: sudo env CI=true tests/real-engine.sh HUB_ENGINE AGENT_ENGINE   (docker podman | podman docker)
+# EN: Real test: the hub on one engine, the agent on the other, both on this machine.
+#   Only for a throwaway machine (CI): it creates and removes containers, networks and units.
+#   Usage: sudo env CI=true tests/real-engine.sh HUB_ENGINE AGENT_ENGINE   (docker podman | podman docker)
+# RU: Настоящая проверка: хаб на одном движке, агент на другом, оба на этой машине.
+#   Только для одноразовой машины (CI): создаёт и удаляет контейнеры, сети и юниты.
+#   Запуск: sudo env CI=true tests/real-engine.sh ДВИЖОК_ХАБА ДВИЖОК_АГЕНТА   (docker podman | podman docker)
 set -euo pipefail
-[[ "${CI:-}" == true && $EUID -eq 0 && $# -eq 2 ]] || { sed -n '2,4s/^# //p' "$0" >&2; exit 1; }
+usage() {
+  case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in ru*) l=RU ;; *) l=EN ;; esac
+  awk -v l="$l:" 'NR > 1 && !/^#/ {exit} /^# (EN|RU): / {on = $2 == l; sub(/(EN|RU): /, "")} on {sub(/^# ?/, ""); print}' "$0" >&2
+  exit 1
+}
+[[ "${CI:-}" == true && $EUID -eq 0 && $# -eq 2 ]] || usage
 cd "$(dirname "$0")/.."
 hub="$1"; agent="$2"
 ip="$(ip -4 route get 192.0.2.1 | grep -oP 'src \K\S+')"
@@ -22,7 +30,8 @@ diagnose() {
 }
 trap diagnose EXIT
 
-# Docker sets the FORWARD policy to DROP, that also hits Podman ports on the same machine
+# EN: Docker sets the FORWARD policy to DROP, that also hits Podman ports on the same machine
+# RU: Docker ставит политику FORWARD в DROP, это задевает и порты Podman на той же машине
 iptables -P FORWARD ACCEPT
 iptables -I DOCKER-USER -j ACCEPT
 systemctl start podman.socket
@@ -70,7 +79,9 @@ start_hub
 check main server-1
 
 echo "== the proxy only reads"
-request() { # METHOD ADDRESS PATH -> HTTP code; the host can reach an internal network directly
+# EN: METHOD ADDRESS PATH -> HTTP code; the host can reach an internal network directly
+# RU: МЕТОД АДРЕС ПУТЬ -> код HTTP; хост может обращаться к внутренней сети напрямую
+request() {
   curl -s -o /dev/null -m 10 -w '%{http_code}' -X "$1" "http://$2:2375$3" || true
 }
 for pair in "$agent dozzle-agent-proxy" "$hub dozzle-proxy"; do
@@ -101,7 +112,7 @@ ok "2375 is closed, 7007 listens only on the given address"
 echo "== own certificate"
 certs="$(mktemp -d)"
 tools/make-certs.sh "$agent" "$certs"
-put_certs() { # ENGINE agent|hub: the same commands as in README
+put_certs() { # ENGINE agent|hub: the same commands as in README · ДВИЖОК agent|hub: те же команды, что в README
   local name=dozzle dir=/etc/dozzle-certs
   [[ $2 == agent ]] && name=dozzle-agent
   [[ $1 == docker ]] && dir="docker/$2/certs"

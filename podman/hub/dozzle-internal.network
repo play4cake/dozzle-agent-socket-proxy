@@ -1,4 +1,4 @@
-# Dozzle hub <-> socket proxy, no way out
+# Dozzle hub <-> socket proxy, no way out · хаб Dozzle <-> прокси сокета, выхода наружу нет
 [Network]
 NetworkName=dozzle-internal
 Internal=true

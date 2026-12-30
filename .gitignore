@@ -1,4 +1,5 @@
-# your settings, users, keys and Dozzle data: never publish them
+# EN: your settings, users, keys and Dozzle data: never publish them
+# RU: ваши настройки, пользователи, ключи и данные Dozzle: никогда не публикуйте их
 .env
 .env.*
 !.env.example
@@ -7,7 +8,7 @@
 data/
 certs/
 users.yml
-# editor leftovers
+# editor leftovers · остатки редакторов
 *.bak
 *.old
 *~

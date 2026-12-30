@@ -1,4 +1,5 @@
-# Dozzle hub: the web page. Its own Docker socket is behind the same read-only proxy.
+# EN: Dozzle hub: the web page. Its own Docker socket is behind the same read-only proxy.
+# RU: Хаб Dozzle: веб-страница. Его собственный сокет Docker закрыт таким же прокси только для чтения.
 name: dozzle
 
 services:
@@ -47,7 +48,9 @@ services:
     environment:
       DOZZLE_REMOTE_HOST: "tcp://socket-proxy:2375|${HUB_NAME:-main}"
       DOZZLE_REMOTE_AGENT: ${DOZZLE_AGENTS:?set DOZZLE_AGENTS in .env}
-      DOZZLE_AUTH_PROVIDER: simple        # users are in data/users.yml (tools/make-user.sh)
+      # EN: users are in data/users.yml (tools/make-user.sh)
+      # RU: пользователи в data/users.yml (tools/make-user.sh)
+      DOZZLE_AUTH_PROVIDER: simple
       DOZZLE_ENABLE_ACTIONS: "false"
       DOZZLE_ENABLE_SHELL: "false"
       DOZZLE_NO_ANALYTICS: "true"

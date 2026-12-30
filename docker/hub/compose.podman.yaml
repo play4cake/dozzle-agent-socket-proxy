@@ -1,9 +1,13 @@
-# Podman instead of Docker: the proxy reads the Podman socket (sudo systemctl enable --now podman.socket).
-# Turn it on in .env: COMPOSE_FILE=compose.yaml:compose.podman.yaml (add :compose.certs.yaml for your own certificate)
+# EN: Podman instead of Docker: the proxy reads the Podman socket (sudo systemctl enable --now podman.socket).
+#   Turn it on in .env: COMPOSE_FILE=compose.yaml:compose.podman.yaml (add :compose.certs.yaml for your own certificate)
+# RU: Podman вместо Docker: прокси читает сокет Podman (sudo systemctl enable --now podman.socket).
+#   Включается в .env: COMPOSE_FILE=compose.yaml:compose.podman.yaml (для своего сертификата добавьте :compose.certs.yaml)
 services:
   socket-proxy:
     volumes:
-      # same target as in compose.yaml, so this one replaces it
+      # EN: same target as in compose.yaml, so this one replaces it
+      # RU: путь внутри тот же, что в compose.yaml, поэтому эта строка заменяет ту
       - /run/podman/podman.sock:/var/run/docker.sock:ro
-    # SELinux: a container can't use the system socket without this
+    # EN: SELinux: a container can't use the system socket without this
+    # RU: SELinux: без этого контейнер не может пользоваться системным сокетом
     security_opt: ["label=disable"]

@@ -91,21 +91,29 @@ The hub reads its own containers through the same kind of proxy.
 git clone https://github.com/play4cake/dozzle-agent-socket-proxy.git
 cd dozzle-agent-socket-proxy/docker/agent
 cp .env.example .env
-nano .env              # AGENT_IP = private address of this server, AGENT_NAME = its name
+nano .env
 sudo docker compose up -d --wait
 ```
+
+In `.env`:
+
+- `AGENT_IP`: the private address of this server.
+- `AGENT_NAME`: its name in the Dozzle menu.
 
 **2. On the hub:**
 
 ```sh
 git clone https://github.com/play4cake/dozzle-agent-socket-proxy.git
 cd dozzle-agent-socket-proxy
-sudo tools/make-user.sh docker admin docker/hub/data      # asks for a password
+sudo tools/make-user.sh docker admin docker/hub/data
 cd docker/hub
 cp .env.example .env
-nano .env              # the list of your agents
+nano .env
 sudo docker compose up -d --wait
 ```
+
+- `make-user.sh` creates the user `admin` for the page and asks for a password.
+- `DOZZLE_AGENTS` in `.env`: the list of your agents.
 
 The page is on `http://127.0.0.1:8080` of the hub. Point your reverse proxy there.
 
@@ -126,10 +134,12 @@ cd dozzle-agent-socket-proxy
 sudo systemctl enable --now podman.socket
 sudo mkdir -p /opt/dozzle-agent/data /etc/containers/systemd
 sudo cp podman/agent/* /etc/containers/systemd/
-sudo nano /etc/containers/systemd/dozzle-agent.container   # two places marked CHANGE
+sudo nano /etc/containers/systemd/dozzle-agent.container
 sudo systemctl daemon-reload
 sudo systemctl start dozzle-agent
 ```
+
+In `dozzle-agent.container` edit the two places marked `CHANGE`: the private address of this server and its name in the Dozzle menu.
 
 **2. On the hub:**
 
@@ -137,13 +147,16 @@ sudo systemctl start dozzle-agent
 git clone https://github.com/play4cake/dozzle-agent-socket-proxy.git
 cd dozzle-agent-socket-proxy
 sudo systemctl enable --now podman.socket
-sudo tools/make-user.sh podman admin /opt/dozzle/data      # asks for a password
+sudo tools/make-user.sh podman admin /opt/dozzle/data
 sudo mkdir -p /etc/containers/systemd
 sudo cp podman/hub/* /etc/containers/systemd/
-sudo nano /etc/containers/systemd/dozzle.container         # the list of your agents
+sudo nano /etc/containers/systemd/dozzle.container
 sudo systemctl daemon-reload
 sudo systemctl start dozzle
 ```
+
+- `make-user.sh` creates the user `admin` for the page and asks for a password.
+- `DOZZLE_REMOTE_AGENT` in `dozzle.container`: the list of your agents.
 
 The units start by themselves after a reboot.
 
@@ -158,14 +171,15 @@ The same compose files plus `compose.podman.yaml`: the proxy reads the Podman so
 
 ```sh
 sudo systemctl enable --now podman.socket
-cd dozzle-agent-socket-proxy/docker/agent        # or docker/hub
+cd dozzle-agent-socket-proxy/docker/agent
 cp .env.example .env
 nano .env
-echo COMPOSE_FILE=compose.yaml:compose.podman.yaml >> .env     # your own certificate: add :compose.certs.yaml
+echo COMPOSE_FILE=compose.yaml:compose.podman.yaml >> .env
 sudo podman compose up -d
 ```
 
-For the hub make the user first: `sudo tools/make-user.sh podman admin docker/hub/data`.
+- On the hub use `docker/hub` instead of `docker/agent` and make the user first: `sudo tools/make-user.sh podman admin docker/hub/data`.
+- For your own certificate add `:compose.certs.yaml` to the end of the `COMPOSE_FILE` line.
 
 <a id="en-docker-run"></a>
 ## 🐳 With Docker, without compose
@@ -196,10 +210,10 @@ sudo docker network connect dozzle-agent dozzle-agent
 sudo docker start dozzle-agent
 ```
 
-**2. On the hub** (the list of your agents):
+**2. On the hub** (put the list of your agents into `DOZZLE_REMOTE_AGENT`; `make-user.sh` asks for a password):
 
 ```sh
-sudo tools/make-user.sh docker admin /opt/dozzle/data      # asks for a password
+sudo tools/make-user.sh docker admin /opt/dozzle/data
 sudo docker network create dozzle
 sudo docker network create --internal dozzle-internal
 sudo docker run -d --name dozzle-proxy --restart unless-stopped --network dozzle-internal \
@@ -223,7 +237,9 @@ sudo docker network connect dozzle dozzle
 sudo docker start dozzle
 ```
 
-The containers start on the internal network first and get the outside one before the start, so the proxy is never reachable from outside. The Dozzle image has no shell and no built-in health check, and `docker run` can set a health check only through a shell, so these two containers have none: check `docker logs dozzle-agent` ("Agent listening"), or use compose, where it is set. Your own certificate: add `-v /etc/dozzle-certs/dozzle_cert.pem:/dozzle_cert.pem:ro -v /etc/dozzle-certs/dozzle_key.pem:/dozzle_key.pem:ro` to the agents and the hub.
+- The Dozzle containers are created on the internal network and get the outside one before the start. The proxy stays only on the internal network, so it is never reachable from outside.
+- The Dozzle image has no shell and no built-in health check, and `docker run` can set a health check only through a shell, so `dozzle-agent` and `dozzle` have none. Check `docker logs dozzle-agent` ("Agent listening"), or use compose, where it is set.
+- Your own certificate: add `-v /etc/dozzle-certs/dozzle_cert.pem:/dozzle_cert.pem:ro -v /etc/dozzle-certs/dozzle_key.pem:/dozzle_key.pem:ro` to the agents and the hub.
 
 <a id="en-podman-run"></a>
 ## 🦭 With Podman, without Quadlet
@@ -253,7 +269,9 @@ sudo podman run -d --name dozzle-agent --restart unless-stopped \
   docker.io/amir20/dozzle:v11 agent
 ```
 
-The hub is the same with the names `dozzle-proxy`, `dozzle`, `dozzle-internal`, the port `127.0.0.1:8080:8080`, the variables `DOZZLE_REMOTE_HOST`, `DOZZLE_REMOTE_AGENT`, `DOZZLE_AUTH_PROVIDER=simple` and the folder `/opt/dozzle/data`. The image has no shell, so the health check is in the JSON form. `--restart` does not survive a reboot of the host by itself: use Quadlet above for that, or enable `podman-restart.service`.
+- The hub is the same with the names `dozzle-proxy`, `dozzle`, `dozzle-internal`, the port `127.0.0.1:8080:8080`, the variables `DOZZLE_REMOTE_HOST`, `DOZZLE_REMOTE_AGENT`, `DOZZLE_AUTH_PROVIDER=simple` and the folder `/opt/dozzle/data`.
+- The image has no shell, so the health check is in the JSON form.
+- `--restart` does not survive a reboot of the host by itself: use Quadlet above for that, or enable `podman-restart.service`.
 
 <a id="en-certificate"></a>
 ## 🔑 Your own certificate
@@ -262,10 +280,16 @@ The hub and the agents talk over TLS, but the certificate is built into the Dozz
 
 <p align="center"><img src="docs/certificates.png" alt="With the built-in certificate any Dozzle in the private network connects to the agent, with your own only your hub does" width="100%"></p>
 
-Make it once, on any server, in the folder of this repository:
+Make it once, on any server, in the folder of this repository. With Docker:
 
 ```sh
-sudo tools/make-certs.sh docker ./certs      # or: podman
+sudo tools/make-certs.sh docker ./certs
+```
+
+With Podman:
+
+```sh
+sudo tools/make-certs.sh podman ./certs
 ```
 
 Copy the same two files to the `certs` folder of this repository on the hub and on every agent. Then run the commands below on each server. They also make the files belong to root, the agent can't read them otherwise.
@@ -359,7 +383,7 @@ Found a bug? Open an [issue](https://github.com/play4cake/dozzle-agent-socket-pr
 
 Несколько серверов, а логи всех контейнеров хочется видеть на одной странице? [Dozzle](https://github.com/amir20/dozzle) так умеет: один хаб с веб-страницей и маленький агент на каждом другом сервере.
 
-Обычно агенту отдают сокет Docker, а сокет — это тот же root. Здесь агент его не видит. Между ними стоит крошечный [прокси сокета](https://github.com/linuxserver/docker-socket-proxy), который отвечает только на чтение: список, нагрузка, логи, события. На остановку, exec, создание и удаление он отвечает `403`.
+Обычно агенту отдают сокет Docker, а доступ к сокету равен правам root. Здесь агент его не видит. Между ними стоит крошечный [прокси сокета](https://github.com/linuxserver/docker-socket-proxy), который отвечает только на чтение: список, нагрузка, логи, события. На остановку, exec, создание и удаление он отвечает `403`.
 
 Есть готовые файлы для **Docker** (compose) и **Podman** (Quadlet). Их можно смешивать: хаб на Docker показывает серверы с Podman, и наоборот.
 
@@ -412,21 +436,29 @@ flowchart LR
 git clone https://github.com/play4cake/dozzle-agent-socket-proxy.git
 cd dozzle-agent-socket-proxy/docker/agent
 cp .env.example .env
-nano .env              # AGENT_IP = частный адрес этого сервера, AGENT_NAME = его имя
+nano .env
 sudo docker compose up -d --wait
 ```
+
+В `.env`:
+
+- `AGENT_IP`: частный адрес этого сервера.
+- `AGENT_NAME`: его имя в меню Dozzle.
 
 **2. На хабе:**
 
 ```sh
 git clone https://github.com/play4cake/dozzle-agent-socket-proxy.git
 cd dozzle-agent-socket-proxy
-sudo tools/make-user.sh docker admin docker/hub/data      # спросит пароль
+sudo tools/make-user.sh docker admin docker/hub/data
 cd docker/hub
 cp .env.example .env
-nano .env              # список ваших агентов
+nano .env
 sudo docker compose up -d --wait
 ```
+
+- `make-user.sh` создаёт для страницы пользователя `admin` и спрашивает пароль.
+- `DOZZLE_AGENTS` в `.env`: список ваших агентов.
 
 Страница открывается на хабе по адресу `http://127.0.0.1:8080`. Направьте туда обратный прокси.
 
@@ -447,10 +479,12 @@ cd dozzle-agent-socket-proxy
 sudo systemctl enable --now podman.socket
 sudo mkdir -p /opt/dozzle-agent/data /etc/containers/systemd
 sudo cp podman/agent/* /etc/containers/systemd/
-sudo nano /etc/containers/systemd/dozzle-agent.container   # два места с пометкой CHANGE
+sudo nano /etc/containers/systemd/dozzle-agent.container
 sudo systemctl daemon-reload
 sudo systemctl start dozzle-agent
 ```
+
+В `dozzle-agent.container` поправьте два места с пометкой `CHANGE`: частный адрес этого сервера и его имя в меню Dozzle.
 
 **2. На хабе:**
 
@@ -458,15 +492,18 @@ sudo systemctl start dozzle-agent
 git clone https://github.com/play4cake/dozzle-agent-socket-proxy.git
 cd dozzle-agent-socket-proxy
 sudo systemctl enable --now podman.socket
-sudo tools/make-user.sh podman admin /opt/dozzle/data      # спросит пароль
+sudo tools/make-user.sh podman admin /opt/dozzle/data
 sudo mkdir -p /etc/containers/systemd
 sudo cp podman/hub/* /etc/containers/systemd/
-sudo nano /etc/containers/systemd/dozzle.container         # список ваших агентов
+sudo nano /etc/containers/systemd/dozzle.container
 sudo systemctl daemon-reload
 sudo systemctl start dozzle
 ```
 
-После перезагрузки всё запускается само.
+- `make-user.sh` создаёт для страницы пользователя `admin` и спрашивает пароль.
+- `DOZZLE_REMOTE_AGENT` в `dozzle.container`: список ваших агентов.
+
+После перезагрузки юниты запускаются сами.
 
 <p align="center"><img src="docs/terminal-agent.svg" alt="Терминал: агент запущен в Podman, порт 7007 слушает только частный адрес, прокси отвечает 200 на чтение и 403 на остановку" width="100%"><br><sub>Агент и проверка: на чтение ответ 200, на остановку 403.</sub></p>
 
@@ -475,18 +512,19 @@ sudo systemctl start dozzle
 <a id="ru-podman-compose"></a>
 ## 🦭 С Podman compose
 
-Те же compose-файлы плюс `compose.podman.yaml`: прокси читает сокет Podman вместо сокета Docker. `podman compose` запускает docker-compose или podman-compose — какой установлен.
+Те же compose-файлы плюс `compose.podman.yaml`: прокси читает сокет Podman вместо сокета Docker. `podman compose` запускает docker-compose или podman-compose, смотря что установлено.
 
 ```sh
 sudo systemctl enable --now podman.socket
-cd dozzle-agent-socket-proxy/docker/agent        # или docker/hub
+cd dozzle-agent-socket-proxy/docker/agent
 cp .env.example .env
 nano .env
-echo COMPOSE_FILE=compose.yaml:compose.podman.yaml >> .env     # свой сертификат: допишите :compose.certs.yaml
+echo COMPOSE_FILE=compose.yaml:compose.podman.yaml >> .env
 sudo podman compose up -d
 ```
 
-Для хаба сначала создайте пользователя: `sudo tools/make-user.sh podman admin docker/hub/data`.
+- На хабе вместо `docker/agent` пишите `docker/hub` и сначала создайте пользователя: `sudo tools/make-user.sh podman admin docker/hub/data`.
+- Для своего сертификата допишите `:compose.certs.yaml` в конец строки `COMPOSE_FILE`.
 
 <a id="ru-docker-run"></a>
 ## 🐳 С Docker без compose
@@ -517,10 +555,10 @@ sudo docker network connect dozzle-agent dozzle-agent
 sudo docker start dozzle-agent
 ```
 
-**2. На хабе** (список ваших агентов):
+**2. На хабе** (список ваших агентов впишите в `DOZZLE_REMOTE_AGENT`; `make-user.sh` спросит пароль):
 
 ```sh
-sudo tools/make-user.sh docker admin /opt/dozzle/data      # спросит пароль
+sudo tools/make-user.sh docker admin /opt/dozzle/data
 sudo docker network create dozzle
 sudo docker network create --internal dozzle-internal
 sudo docker run -d --name dozzle-proxy --restart unless-stopped --network dozzle-internal \
@@ -544,7 +582,9 @@ sudo docker network connect dozzle dozzle
 sudo docker start dozzle
 ```
 
-Контейнеры создаются во внутренней сети и получают внешнюю до старта, так что до прокси снаружи не достать. В образе Dozzle нет ни оболочки, ни встроенной проверки здоровья, а `docker run` задаёт проверку только через оболочку, поэтому у этих двух контейнеров её нет: смотрите `docker logs dozzle-agent` («Agent listening») или берите compose, там она задана. Свой сертификат: добавьте агентам и хабу `-v /etc/dozzle-certs/dozzle_cert.pem:/dozzle_cert.pem:ro -v /etc/dozzle-certs/dozzle_key.pem:/dozzle_key.pem:ro`.
+- Контейнеры Dozzle создаются во внутренней сети и получают внешнюю до старта. Прокси остаётся только во внутренней, поэтому снаружи до него не достать.
+- В образе Dozzle нет ни оболочки, ни встроенной проверки здоровья, а `docker run` задаёт проверку только через оболочку, поэтому у `dozzle-agent` и `dozzle` её нет. Смотрите `docker logs dozzle-agent` («Agent listening») или берите compose, там она задана.
+- Свой сертификат: добавьте агентам и хабу `-v /etc/dozzle-certs/dozzle_cert.pem:/dozzle_cert.pem:ro -v /etc/dozzle-certs/dozzle_key.pem:/dozzle_key.pem:ro`.
 
 <a id="ru-podman-run"></a>
 ## 🦭 С Podman без Quadlet
@@ -574,7 +614,9 @@ sudo podman run -d --name dozzle-agent --restart unless-stopped \
   docker.io/amir20/dozzle:v11 agent
 ```
 
-Хаб — так же, с именами `dozzle-proxy`, `dozzle`, `dozzle-internal`, портом `127.0.0.1:8080:8080`, переменными `DOZZLE_REMOTE_HOST`, `DOZZLE_REMOTE_AGENT`, `DOZZLE_AUTH_PROVIDER=simple` и папкой `/opt/dozzle/data`. В образе нет оболочки, поэтому проверка здоровья в форме JSON. Сам по себе `--restart` перезагрузку хоста не переживает: для этого есть Quadlet выше или служба `podman-restart.service`.
+- Хаб запускается так же, с именами `dozzle-proxy`, `dozzle`, `dozzle-internal`, портом `127.0.0.1:8080:8080`, переменными `DOZZLE_REMOTE_HOST`, `DOZZLE_REMOTE_AGENT`, `DOZZLE_AUTH_PROVIDER=simple` и папкой `/opt/dozzle/data`.
+- В образе нет оболочки, поэтому проверка здоровья в форме JSON.
+- Сам по себе `--restart` перезагрузку хоста не переживает: для этого возьмите Quadlet выше или включите `podman-restart.service`.
 
 <a id="ru-certificate"></a>
 ## 🔑 Свой сертификат
@@ -583,10 +625,16 @@ sudo podman run -d --name dozzle-agent --restart unless-stopped \
 
 <p align="center"><img src="docs/certificates.png" alt="Со встроенным сертификатом к агенту подключится любой Dozzle из частной сети, со своим только ваш хаб" width="100%"><br><sub>Подписи на английском</sub></p>
 
-Создайте его один раз, на любом сервере, в папке этого репозитория:
+Создайте его один раз, на любом сервере, в папке этого репозитория. С Docker:
 
 ```sh
-sudo tools/make-certs.sh docker ./certs      # или: podman
+sudo tools/make-certs.sh docker ./certs
+```
+
+С Podman:
+
+```sh
+sudo tools/make-certs.sh podman ./certs
 ```
 
 Скопируйте одни и те же два файла в папку `certs` этого репозитория на хабе и на каждом агенте. Затем выполните на каждом сервере команды ниже. Они ещё и делают root владельцем файлов, иначе агент не сможет их прочитать.
@@ -609,7 +657,7 @@ sudo tools/make-certs.sh docker ./certs      # или: podman
   sudo systemctl restart dozzle-agent
   ```
 
-После этого агент не отвечает хабу без вашего сертификата. `dozzle_key.pem` — секрет, не публикуйте его. Сертификат действует пять лет, потом создайте новый.
+После этого агент не отвечает хабу без вашего сертификата. Файл `dozzle_key.pem` секретный, не публикуйте его. Сертификат действует пять лет, потом создайте новый.
 
 <a id="ru-safety"></a>
 ## 🔒 Безопасность
@@ -618,7 +666,7 @@ sudo tools/make-certs.sh docker ./certs      # или: podman
 
 - **Никогда не открывайте порт 7007 в интернет.** Указывайте частный адрес, а не `0.0.0.0`. Docker открывает порты в обход `ufw`, поэтому правило файрвола может не помочь.
 - **Порт прокси 2375 наружу не опубликован.** Он живёт во внутренней сети, где есть только прокси и Dozzle. Программы на самом сервере до него всё же достанут, поэтому схема не подходит для серверов с пользователями, которым вы не доверяете.
-- **Только чтение — не значит безобидно.** В логах бывают личные данные. Запрос на чтение к прокси показывает и переменные окружения контейнеров, а там часто лежат пароли. Поэтому не подключайте другие контейнеры к сети `internal`.
+- **Доступ только на чтение тоже не безобиден.** В логах бывают личные данные. Запрос на чтение к прокси показывает и переменные окружения контейнеров, а там часто лежат пароли. Поэтому не подключайте другие контейнеры к сети `internal`.
 - У агента нет привилегий Linux (capabilities), его файловая система только для чтения, память ограничена.
 - Действия и консоль в Dozzle выключены, прокси их всё равно не пропустит. Аналитика тоже выключена.
 - Страница спрашивает логин и пароль. Пароль хранится как хеш bcrypt в `users.yml`, читать файл может только root.
@@ -652,7 +700,7 @@ sudo systemctl daemon-reload
 sudo podman network rm -f dozzle dozzle-internal
 ```
 
-Пользователи и настройки Dozzle остаются в `/opt/dozzle` и `/opt/dozzle-agent`, сертификат — в `/etc/dozzle-certs`. Не нужны — удалите сами.
+Пользователи и настройки Dozzle остаются в `/opt/dozzle` и `/opt/dozzle-agent`, сертификат остаётся в `/etc/dozzle-certs`. Если не нужны, удалите их сами.
 
 <a id="ru-problems"></a>
 ## ❓ Если что-то не так
@@ -668,6 +716,6 @@ sudo podman network rm -f dozzle dozzle-internal
 <a id="ru-license"></a>
 ## 📄 Лицензия
 
-[MIT](LICENSE). Dozzle и прокси сокета — отдельные проекты со своими лицензиями. Здесь только настройки для них.
+[MIT](LICENSE). Dozzle и прокси сокета это отдельные проекты со своими лицензиями. Здесь только настройки для них.
 
 <p align="right"><a href="#contents">⬆️ Содержание</a></p>
